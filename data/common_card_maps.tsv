@@ -1,0 +1,4 @@
+G_deleted	H_deleted	point_permutation	ordinary_clone_map
+a_1:last	a_0:last	(0,1,2,3)	(q,r)->(pi(q),r)
+a_2:last	a_2:last	(1,2,0,3)	(q,r)->(pi(q),r)
+a_3:last	a_3:last	(1,0,3,2)	(q,r)->(pi(q),r)

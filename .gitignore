@@ -1,0 +1,21 @@
+# LaTeX build byproducts
+bbf_counterexample.aux
+bbf_counterexample.log
+bbf_counterexample.out
+bbf_counterexample.toc
+build/
+
+# Python
+**/__pycache__/
+*.pyc
+
+# Release archive; rebuild locally with `make archive`
+bbf-disproof-packet.zip
+bbf-disproof-packet.zip.sha256
+
+# Local working notes, not part of the packet
+notes/paper_blueprint.md
+CITATION.md
+
+# macOS
+.DS_Store

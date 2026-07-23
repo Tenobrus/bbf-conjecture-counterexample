@@ -1,0 +1,732 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{hyperref}
+
+\definecolor{PointBlue}{HTML}{2563A6}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PointBlue,
+  citecolor=PointBlue,
+  urlcolor=PointBlue,
+  pdftitle={An alternating-group counterexample to the Bowler--Brown--Fenner common-card conjecture},
+  pdfsubject={Graph reconstruction and common cards},
+  pdfauthor={GPT-5.6 Sol and Claude Fable}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{BBF common-card counterexample}
+\fancyhead[R]{Preliminary research packet}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Deck}{\mathcal D}
+\newcommand{\Aut}{\operatorname{Aut}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\OmegaSet}{\Omega}
+\newcommand{\cardmultiset}[1]{\left\{\!\left\{#1\right\}\!\right\}}
+
+\title{\textbf{An alternating-group counterexample to the\\
+Bowler--Brown--Fenner common-card conjecture}}
+\author{GPT-5.6 Sol \and Claude Fable}
+\date{22 July 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a graph $G$, its deck is the multiset of all unlabeled vertex-deleted
+subgraphs $G-v$.  Bowler, Brown, and Fenner conjectured that, for all
+sufficiently large $n$, two nonisomorphic $n$-vertex graphs have at most
+$2\lfloor(n-1)/3\rfloor$ common cards.  We give connected nonisomorphic
+simple graphs $G_t,H_t$ on
+\[
+  n=4t+18
+\]
+vertices whose deck intersection is exactly
+\[
+  b(G_t,H_t)=3t+6 \qquad (t\geq 1).
+\]
+At $t=15$ this gives two explicit graphs on $78$ vertices with $51$ common
+cards, exceeding the conjectured bound $50$.  The same family violates even
+the looser real-valued shorthand $2(n-1)/3$ at $t=17$ and thereafter.
+
+The mechanism is group-theoretic.  A $16$-vertex false-twin-free quotient
+has automorphism group $A_4$.  The parents differ by an odd transposition,
+which cannot lift to a quotient automorphism.  Deleting in one of three
+growing fibres creates two equal fibre sizes; a second odd transposition then
+stabilizes the residual weights, and the product of the two odd
+transpositions is even.  This ``parity release'' supplies three large classes
+of ordinary common cards.  The packet includes a self-contained proof, exact
+figures, the two concrete parents in graph6 format, and a standalone verifier
+that classifies the complete decks by fibre representatives and independently
+cross-checks those representatives with nauty.
+\end{abstract}
+
+\tableofcontents
+
+\section{The problem and its relation to graph reconstruction}
+
+All graphs in this note are finite, simple, and uncolored.  Isomorphism is
+ordinary graph isomorphism.
+
+\begin{definition}[Cards, decks, and common cards]
+For $v\in V(G)$, the unlabeled graph $G-v$ is a \emph{card} of $G$.  The
+\emph{deck} of $G$ is the multiset
+\[
+  \Deck(G)=\cardmultiset{G-v:v\in V(G)}.
+\]
+If $m_G(C)$ is the multiplicity of an isomorphism type $C$ in $\Deck(G)$,
+then the number of common cards of $G$ and $H$ is
+\[
+  b(G,H)=\sum_C \min\{m_G(C),m_H(C)\}.
+\]
+Equivalently, it is the maximum number of disjoint pairs $(v,w)$ with
+$G-v\cong H-w$.
+\end{definition}
+
+Let
+\[
+  b(n)=\max\{b(G,H): |V(G)|=|V(H)|=n,\ G\not\cong H\}.
+\]
+The Reconstruction Conjecture would imply $b(n)\le n-1$ for $n\ge3$:
+nonisomorphic graphs may not share their entire decks.  The conjecture
+studied here is a much stronger quantitative proposal.
+
+\begin{theorem}[Bowler--Brown--Fenner conjecture, 2010 \cite{BBF2010}]
+\label{conj:bbf}
+For all sufficiently large $n$,
+\[
+  b(n)\le 2\left\lfloor\frac{n-1}{3}\right\rfloor.
+\]
+Equivalently, every sufficiently large $n$-vertex graph should be determined
+up to isomorphism by any
+$2\lfloor(n-1)/3\rfloor+1$ cards from its deck.
+\end{theorem}
+
+Bowler, Brown, and Fenner constructed families attaining the proposed bound
+and conjectured their eventual extremality.  Their work was intended as a
+stronger, partial-deck version of reconstruction.  Refuting
+Theorem~\ref{conj:bbf} does \emph{not} refute the Reconstruction Conjecture:
+our parents share many cards, but not all of them.
+Related common-card and subdeck constructions were subsequently developed by
+Brown and Fenner~\cite{BrownFenner2022}.
+
+The floor is important at small residue classes.  The exact published
+formulation is the integer bound in Theorem~\ref{conj:bbf}.  Our $78$-vertex
+pair has $51>50$ and violates that bound; the unbounded subfamily with
+$t\ge17$ refutes the eventual conjecture.  For readers accustomed to the
+informal shorthand $2(n-1)/3$, the member $t=17$ has
+\[
+  n=86,\qquad b=57>\frac{170}{3},
+\]
+so the infinite family also crosses that real-valued line.
+
+\section{The result at a glance}
+
+\begin{theorem}[Counterexample family]
+\label{thm:main}
+For every integer $t\ge1$, there are connected nonisomorphic simple graphs
+$G_t,H_t$ on $4t+18$ vertices with
+\[
+  b(G_t,H_t)=3t+6.
+\]
+Consequently the proposed bound is violated at $t=15$ and for every
+$t\ge17$.  Since the latter parameters are unbounded, the
+Bowler--Brown--Fenner conjecture is false.  At the earliest violating
+parameter in this family,
+\[
+  |V(G_{15})|=|V(H_{15})|=78,
+  \qquad b(G_{15},H_{15})=51>50.
+\]
+\end{theorem}
+
+Only the lower bound $b(G_t,H_t)\ge3t+6$ is needed for the disproof.  The
+exact equality is included because it has a short finite rigidity
+certificate and is independently checkable from the complete decks.
+
+The construction can be read in three layers:
+\begin{enumerate}[label=\arabic*.]
+  \item a $16$-vertex quotient $Q$ whose automorphisms induce exactly $A_4$
+        on four distinguished point vertices;
+  \item two positive independent blow-ups of $Q$ whose four large fibre
+        sizes differ by an odd transposition; and
+  \item three deletion operations that introduce a repeated fibre size and
+        convert the forbidden odd transport into an allowed even transport.
+\end{enumerate}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{figures/full_counterexample.pdf}
+  \caption{The literal $t=15$ counterexample pair.  Every one of the $78$
+  vertices and $414$ edges of each parent is drawn individually.  The colored
+  arrays are the four independent point fibres; the twelve labeled white
+  vertices are the singleton arc fibres.  Thin colored strokes are all $396$
+  point--arc incidence edges, teal strokes are the twelve tail-triangle
+  edges, and dashed magenta strokes are the six parity-matching edges.  The
+  geometry is illustrative, but the displayed adjacency is exact and is
+  checked from the SVG data by the bundled figure validator.}
+  \label{fig:full-pair}
+\end{figure}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/parity_release.pdf}
+  \caption{The parity-release mechanism.  The parents differ by the odd
+  transposition $\tau=(01)$, so they cannot be related by the $A_4$ quotient
+  action.  Deleting in fibre $a_k$ creates equal adjacent sizes; the odd
+  swap $s_k=(k-1\ k)$ now fixes the residual sizes, and
+  $h_k=\tau s_k$ is even.}
+  \label{fig:parity}
+\end{figure}
+
+\section{Why parity release is a natural mechanism}
+
+Before defining $Q$, it is useful to isolate the design principle that led
+to it.
+
+\begin{proposition}[Alternating-action template]
+\label{prop:template}
+Let $R$ be a connected false-twin-free graph with an invariant ordered set
+$A=\{a_0,\ldots,a_{m-1}\}$ such that the action induced by $\Aut(R)$ on $A$
+is exactly $A_m$.  Give the remaining vertices positive weights invariant
+under this $A_m$ action.  Fix an odd transposition $\tau$ on $A$ and define
+point weights
+\[
+ x_t(a_i)=t+i,
+ \qquad y_t(a_{\tau(i)})=t+i.
+\]
+Let $X_t=R[x_t]$ and $Y_t=R[y_t]$ be the corresponding independent
+blow-ups.  Then $X_t\not\cong Y_t$.  Moreover, for every
+$k=1,\ldots,m-1$, deleting from $a_k$ in $X_t$ and from $a_{\tau(k)}$ in
+$Y_t$ produces isomorphic cards, contributing $t+k$ common occurrences.
+Thus
+\[
+  b(X_t,Y_t)\ge
+  \sum_{k=1}^{m-1}(t+k)
+  =(m-1)t+\frac{m(m-1)}2.
+\]
+\end{proposition}
+
+\begin{proof}
+False-twin recovery, proved in Lemma~\ref{lem:twins}, forces a parent
+isomorphism to induce an automorphism of $R$.  The distinct point weights
+force the unique point transport $\tau$, but $\tau$ is odd and hence is not
+in the induced $A_m$ action.
+
+For $k\ge1$, let $s_k=(k-1\ k)$.  After deleting one vertex from the
+$a_k$ fibre, the two residual sizes at $a_{k-1}$ and $a_k$ are both
+$t+k-1$.  Hence $s_k$ fixes the residual weight vector.  Both $\tau$ and
+$s_k$ are odd, so
+\[
+  h_k=\tau\circ s_k\in A_m.
+\]
+Writing $\pi_*w$ for push-forward of a weight vector by $\pi$, we have
+\[
+  (h_k)_*(x_t-e_{a_k})
+  =\tau_* (s_k)_*(x_t-e_{a_k})
+  =y_t-e_{a_{\tau(k)}}.
+\]
+The corresponding automorphism of $R$, followed by arbitrary bijections of
+equal-sized fibres, is an ordinary graph-card isomorphism.  The relevant
+source and target fibres both have $t+k$ vertices, giving the stated
+multiplicity.
+\end{proof}
+
+The asymptotic overlap slope in this template is $(m-1)/m$.  For $m=3$ it
+is exactly the BBF slope $2/3$; $m=4$ is the first alternating action that
+strictly beats it.  This explains why an $A_4$ quotient is conceptually
+minimal for this mechanism, independently of whether our particular
+$16$-vertex realization is vertex-minimal.
+
+\section{The sixteen-vertex quotient}
+
+Let $\OmegaSet=\{0,1,2,3\}$.  The quotient $Q$ has four \emph{point}
+vertices
+\[
+  A=\{a_i:i\in\OmegaSet\}
+\]
+and twelve \emph{oriented-arc} vertices
+\[
+  B=\{b_{ij}:i,j\in\OmegaSet,\ i\ne j\}.
+\]
+Its edges are exactly the following.
+\begin{enumerate}[label=\textbf{Q\arabic*.}]
+  \item $b_{ij}$ is adjacent to $a_i$ and $a_j$.
+  \item For each fixed tail $i$, the three vertices
+        $T_i=\{b_{ij}:j\ne i\}$ form a triangle.
+  \item $b_{ij}$ is adjacent to $b_{k\ell}$ when
+        $(i,j,k,\ell)$ is an even permutation of $(0,1,2,3)$.
+\end{enumerate}
+Rule Q3 gives a perfect matching on the twelve arc vertices: for each
+ordered pair $(i,j)$, exactly one ordering $(k,\ell)$ of the two remaining
+symbols makes $(i,j,k,\ell)$ even.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.98\textwidth]{figures/quotient_graph.pdf}
+  \caption{The exact $16$-vertex quotient $Q$.  Solid blue vertices are the
+  four points $a_i$; white vertices with teal outlines are the twelve
+  oriented arcs $b_{ij}$.  Thin blue edges are point--arc incidence, teal
+  edges form the four tail triangles $T_i$, and dashed magenta edges are the
+  parity matching.  The graph has $42=24+12+6$ edges.}
+  \label{fig:quotient}
+\end{figure}
+
+Every point has degree $6$, every arc degree $5$, and $Q$ is connected.
+Indeed, after contracting the four tail triangles, the six matching edges
+give one edge between every pair of contracted vertices.
+
+\begin{lemma}[Automorphism group]
+\label{lem:aut}
+The full automorphism group of $Q$ is the natural alternating group:
+\[
+  \Aut(Q)=\left\{a_i\mapsto a_{\pi(i)},\quad
+  b_{ij}\mapsto b_{\pi(i),\pi(j)}:\pi\in A_4\right\}\cong A_4.
+\]
+\end{lemma}
+
+\begin{proof}
+Degree distinguishes $A$ from $B$.  In $Q[B]$, the only triangles are
+$T_0,T_1,T_2,T_3$: a Q3 matching edge joins two different tail triangles,
+and each of its endpoints has no second matching neighbor with which to
+close a triangle.  Thus every automorphism permutes the four $T_i$.
+
+The unique point adjacent to all three vertices of $T_i$ is $a_i$.
+Consequently an automorphism induces some $\pi\in S_4$ on the points and
+tail triangles.  Inside $T_i$, the second point neighbor of $b_{ij}$ is
+$a_j$, forcing
+\[
+  b_{ij}\longmapsto b_{\pi(i),\pi(j)}. \tag{4.1}
+\]
+The Q3 matching is preserved by (4.1) exactly when $\pi$ is even: applying
+an odd permutation reverses the parity of every four-tuple.  Conversely,
+every even $\pi$ preserves Q1--Q3.  There is no remaining kernel, proving
+the claim.
+\end{proof}
+
+\begin{lemma}[False twins]
+\label{lem:qtwins}
+The sixteen open neighborhoods in $Q$ are pairwise distinct.
+\end{lemma}
+
+\begin{proof}
+Points have different incident-arc sets.  Two arcs with different unordered
+endpoint sets have different point neighbors.  For the remaining pair
+$b_{ij},b_{ji}$, the first has two Q2 neighbors in tail triangle $T_i$ and
+none in $T_j$, while the second has the reverse pattern; their single Q3
+matching neighbors cannot change these counts.  Degree already separates a
+point from an arc.
+\end{proof}
+
+\section{Positive independent blow-ups}
+
+Given a graph $R$ and positive integer weights $w(u)$, its \emph{independent
+blow-up} $R[w]$ replaces each vertex $u$ by an independent fibre $F_u$ of
+size $w(u)$ and each edge $uv$ by all edges of the complete bipartite graph
+between $F_u$ and $F_v$.
+
+Two nonadjacent vertices with equal open neighborhoods are called false
+twins.
+
+\begin{lemma}[Quotient recovery]
+\label{lem:twins}
+If $R$ is false-twin-free and all weights are positive, then the fibres of
+$R[w]$ are exactly its maximal false-twin classes.  Consequently every
+ordinary graph isomorphism $R[w]\cong R[w']$ induces a weight-preserving
+automorphism of $R$.
+\end{lemma}
+
+\begin{proof}
+Vertices in one independent fibre have equal open neighborhoods.  Vertices
+in fibres over adjacent quotient vertices cannot be false twins, since they
+are adjacent.  For nonadjacent quotient vertices $u,v$, equality of the
+clone neighborhoods would imply $N_R(u)=N_R(v)$, contrary to the
+false-twin-free hypothesis.  Hence the fibre partition is intrinsic and any
+ordinary isomorphism descends to the quotient.
+\end{proof}
+
+This elementary lemma is the bridge from a weighted description to ordinary
+uncolored graphs.  No colored isomorphism, formal inverse, or analytic
+argument is used.
+
+\section{The two parent graphs}
+
+Let $\tau=(01)$.  Give all twelve arc vertices weight one.  On the point
+vertices define
+\[
+  x_t(a_i)=t+i,
+  \qquad y_t(a_{\tau(i)})=t+i \qquad (0\le i\le3).
+\]
+Equivalently, at the fixed positions $(a_0,a_1,a_2,a_3)$,
+\[
+  x_t=(t,t+1,t+2,t+3),
+  \qquad y_t=(t+1,t,t+2,t+3).
+\]
+Let
+\[
+  G_t=Q[x_t],\qquad H_t=Q[y_t].
+\]
+All fibres are positive and
+\[
+  |G_t|=|H_t|
+  =t+(t+1)+(t+2)+(t+3)+12
+  =4t+18. \tag{6.1}
+\]
+They are connected because $Q$ is connected.
+
+\begin{lemma}[Parent separation]
+\label{lem:parents}
+$G_t\not\cong H_t$ for every $t\ge1$.
+\end{lemma}
+
+\begin{proof}
+By Lemmas~\ref{lem:qtwins} and~\ref{lem:twins}, an isomorphism would induce
+an automorphism of $Q$.  The four point-fibre sizes are distinct, so their
+unique transport from $x_t$ to $y_t$ is $\tau=(01)$.  Lemma~\ref{lem:aut}
+permits only even point permutations.  Thus no parent isomorphism exists.
+\end{proof}
+
+\section{Three large common-card classes}
+
+For $k=1,2,3$, let
+\[
+  s_k=(k-1\ k),\qquad h_k=\tau\circ s_k.
+\]
+Both factors are odd, so $h_k\in A_4$ and hence acts on $Q$.  Deleting one
+vertex in the $a_k$ fibre of $G_t$ makes the residual sizes at $a_{k-1}$
+and $a_k$ equal.  Therefore $s_k$ fixes the residual vector, and
+\[
+  (h_k)_*(x_t-e_{a_k})
+  =y_t-e_{a_{\tau(k)}}. \tag{7.1}
+\]
+This identity holds on all sixteen quotient coordinates: the twelve arc
+weights are all one and are merely permuted.
+
+Choose arbitrary bijections between corresponding residual fibres under
+$h_k$.  Their union is a literal adjacency-preserving bijection
+\[
+  G_t-v\cong H_t-w
+\]
+for every $v$ in the source $a_k$ fibre and a corresponding $w$ in the
+target $a_{\tau(k)}$ fibre.
+
+\begin{table}[ht]
+\centering
+\caption{The three common-card classes.}
+\label{tab:cards}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$k$ & deleted in $G_t$ & deleted in $H_t$ & $h_k$ on $\Omega$ & multiplicity \\
+\midrule
+1 & $a_1$ & $a_0$ & identity & $t+1$ \\
+2 & $a_2$ & $a_2$ & $(012)$ & $t+2$ \\
+3 & $a_3$ & $a_3$ & $(01)(23)$ & $t+3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The card types are pairwise distinct because their recovered point-fibre
+multisets are
+\[
+ \{t,t,t+2,t+3\},\qquad
+ \{t,t+1,t+1,t+3\},\qquad
+ \{t,t+1,t+2,t+2\}. \tag{7.2}
+\]
+Thus
+\[
+ b(G_t,H_t)\ge(t+1)+(t+2)+(t+3)=3t+6. \tag{7.3}
+\]
+
+At $t=15$, (6.1) and (7.3) give
+\[
+ n=78,\qquad b(G_{15},H_{15})\ge51
+ >50=2\left\lfloor\frac{77}{3}\right\rfloor.
+\]
+This is the smallest violating member of the family.  More importantly, for
+every $t>16$,
+\[
+ 3t+6>\frac{8t+34}{3}
+ \ge 2\left\lfloor\frac{4t+17}{3}\right\rfloor,
+\]
+so the family gives arbitrarily large counterexamples and thereby disproves
+the BBF conjecture.  At $t=16$ the three selected classes tie the conjectured
+bound.
+
+\section{Why the deck intersection is exactly \texorpdfstring{$3t+6$}{3t+6}}
+\label{sec:exact}
+
+Exactness is not required for the counterexample, but it makes the concrete
+certificate especially easy to audit.  We summarize the complete
+classification; its finite quotient facts and resulting deck classification
+are checked independently by the bundled verifier.
+
+\begin{lemma}[Punctured quotients]
+\label{lem:punctures}
+Every graph $Q-v$ is false-twin-free.
+\end{lemma}
+
+\begin{proof}
+The $A_4$ action has two vertex orbits, represented by $a_0$ and $b_{01}$.
+For a deleted vertex $d$, put
+\[
+ \delta(d)=\min_{x\ne y;\ x,y\ne d}
+ \left|(N_Q(x)\setminus\{d\})\mathbin{\triangle}
+             (N_Q(y)\setminus\{d\})\right|.
+\]
+A direct tabulation from Q1--Q3 gives
+\[
+  \delta(a_0)=5,\qquad \delta(b_{01})=5.
+\]
+Both numbers are positive, and orbit-transitivity gives the result for every
+choice of $v$.
+\end{proof}
+
+\subsection{Point-fibre deletions}
+
+For $t\ge2$, all sixteen fibres remain nonempty after a point deletion, so
+Lemma~\ref{lem:twins} applies directly.  If $G_t$ is punctured in $a_k$ and
+$H_t$ in $a_j$, a card isomorphism must induce an even $\pi\in A_4$ satisfying
+\[
+  t+i-\ind_{i=k}
+  =t+\tau(\pi(i))-\ind_{\pi(i)=j}
+  \qquad (i=0,1,2,3). \tag{8.1}
+\]
+A four-coordinate check gives exactly the three rows of
+Table~\ref{tab:cards}.  The only remaining pair with the same residual size
+multiset is deletion of $a_0$ in $G_t$ against $a_1$ in $H_t$; it forces the
+odd permutation $\tau$ and is impossible.
+
+At $t=1$, deletion of the sole $a_0$ clone in $G_1$ or the sole $a_1$ clone
+in $H_1$ removes that quotient vertex.  Lemmas~\ref{lem:twins}
+and~\ref{lem:punctures} show that an exceptional card has recovered quotient
+of order $15$, whereas every nonexceptional point card has recovered quotient
+$Q$ of order $16$; these two kinds cannot match.  In $Q-a_i$, the six
+degree-$4$ vertices are exactly the arcs formerly adjacent to $a_i$, so
+adjoining one new vertex adjacent to those six canonically reconstructs $Q$.
+An isomorphism between the two exceptional weighted cards would therefore
+extend to the forbidden odd transport $\tau$.  The same three-row
+classification holds.
+
+\subsection{Singleton-arc deletions}
+
+Deleting an arc clone removes one vertex $b_{ij}$ from the quotient.  The
+group $A_4$ acts regularly on the twelve ordered pairs $(i,j)$, so every two
+arc-punctured quotients have a natural isomorphism induced by a unique even
+permutation.
+
+There are no non-natural isomorphisms.  For a representative $Q-b_{01}$,
+degree-seeded one-dimensional color refinement has respectively
+\[
+  3,\ 8,\ 14,\ 15
+\]
+cells in rounds $0,1,2,3$.  The final partition is discrete, proving that
+$Q-b_{01}$ is rigid.  Since all arc punctures are in one $A_4$ orbit, any
+second isomorphism between two of them would compose with the natural one to
+give a nontrivial automorphism of $Q-b_{01}$.
+
+The fifteen open neighborhoods in each arc-punctured quotient are distinct,
+so false-twin recovery again applies.  An arc-card isomorphism between the
+two parents would have to use the unique natural even permutation $\pi$.
+Weight preservation on the four point fibres then forces $\pi=\tau$, which
+is odd.  Hence the two singleton-arc sectors are disjoint.
+
+\subsection{No cross-sector matches}
+
+For $t\ge2$, a point-deletion card has maximal false-twin quotient $Q$ of
+order $16$, while an arc-deletion card has quotient $Q-b_{ij}$ of order $15$.
+They cannot be isomorphic.  At $t=1$, the only exceptional support comparison
+is separated by quotient degree histograms:
+\[
+ \deg(Q-a_i): 4^6,5^6,6^3,
+ \qquad
+ \deg(Q-b_{ij}):4^3,5^{10},6^2.
+\]
+
+Therefore the three classes in Table~\ref{tab:cards} are all the common
+cards and
+\[
+  b(G_t,H_t)=3t+6 \qquad(t\ge1).
+\]
+Writing $t=3q+r$, comparison with the BBF bound gives
+\[
+ 3t+6-2\left\lfloor\frac{4t+17}{3}\right\rfloor
+ =\begin{cases}
+    q-4,&r=0,\\
+    q-5,&r=1,\\
+    q-4,&r=2.
+  \end{cases}
+\]
+Thus no $t<15$ violates the bound, $t=15$ is the first violation,
+$t=16$ is a tie, and every $t\ge17$ is a violation.
+
+\section{The concrete 78-vertex certificate}
+
+At $t=15$, the point-fibre weights of $G$ and $H$ are
+\[
+  (15,16,17,18),\qquad (16,15,17,18),
+\]
+and all twelve arc fibres have size one.  Both parents have $78$ vertices
+and $414$ edges.  Their graph6 encodings are frozen in
+\texttt{data/parents\_t15.g6}, one parent per line.
+
+The standalone script \texttt{code/verify\_counterexample.py} does not
+import any discovery or project module.  It performs the following checks.
+\begin{enumerate}[label=\arabic*.]
+  \item Reconstruct $Q$ from Q1--Q3; verify $16$ vertices, $42$ edges,
+        connectedness, degree classes, and distinct open neighborhoods.
+  \item Enumerate the quotient automorphisms and verify exactly the twelve
+        natural even permutations.
+  \item Construct the two expanded parents and verify the literal maps for
+        the three selected card classes pair by pair.
+  \item Use nauty's \texttt{labelg} \cite{McKayPiperno} to canonicalize both
+        parents and all $32$ expanded deletion representatives (one per
+        fibre in each parent), whose exact multiplicities account for the
+        two $78$-card decks.
+  \item Compute the complete multiset intersection and verify exactly three
+        common types of multiplicities $16,17,18$.
+  \item Compare $51$ with the conjectured bound $50$ and emit a machine
+        verdict.
+\end{enumerate}
+
+From the packet directory, run
+\begin{verbatim}
+python3 code/verify_counterexample.py --t 15 --require-labelg
+\end{verbatim}
+with Python~3 and nauty's \texttt{labelg} on \texttt{PATH}.  The decisive
+terminal lines are
+\begin{verbatim}
+BBF counterexample verification at t=15: PASS
+common_card_types: 3
+exact_deck_intersection: 51
+integer_claimed_bound: 50
+labelg: cross-check passed (.../labelg)
+\end{verbatim}
+The exact graph6 file and all released artifacts are covered by checksums in
+\texttt{SHA256SUMS}.  The verifier itself regenerates the graph6 parents and
+checks that they match the frozen data.
+
+\section{Interpretation and limitations}
+
+The construction reveals a global compatibility mechanism that local
+counting arguments can miss.  Parent nonisomorphism and card isomorphism are
+controlled by different parity conditions on the same quotient action.  A
+deletion does not create an arbitrary new symmetry of the graph; it creates
+one repeated weight, which makes a previously forbidden odd swap invisible
+to the residual weight vector.  Composing that swap with the odd parent
+transport returns to the allowed alternating group.
+
+Three qualifications are important.
+\begin{itemize}
+  \item This result refutes the BBF partial-deck bound, not the Reconstruction
+        Conjecture.  The concrete parents share $51$ of $78$ cards, not all
+        $78$.
+  \item The $78$-vertex pair is the earliest violation in this family, not a
+        claimed globally smallest counterexample.
+  \item The packet has been adversarially and computationally audited within
+        the project, but external peer review and a full priority search have
+        not yet occurred.
+\end{itemize}
+
+\appendix
+
+\section{Compact construction specification}
+\label{app:spec}
+
+For independent reimplementation, the entire family is determined by the
+following data.
+\begin{enumerate}[label=\arabic*.]
+  \item Vertex set
+  $\{a_0,a_1,a_2,a_3\}\cup\{b_{ij}:0\le i,j\le3,\ i\ne j\}$.
+  \item Edges $a_i b_{jk}$ iff $i\in\{j,k\}$.
+  \item Edges among arcs with a common tail: $b_{ij}b_{ik}$ for distinct
+        $i,j,k$.
+  \item Matching edges $b_{ij}b_{k\ell}$ iff $(i,j,k,\ell)$ is an even
+        permutation of $(0,1,2,3)$.
+  \item Independent blow-up weights: every $b_{ij}$ has weight $1$;
+        $G_t$ has point weights $(t,t+1,t+2,t+3)$ and $H_t$ has point
+        weights $(t+1,t,t+2,t+3)$.
+\end{enumerate}
+
+\section{Artifact map}
+\label{app:artifacts}
+
+\begin{center}
+\begin{tabular}{@{}p{0.39\textwidth}p{0.53\textwidth}@{}}
+\toprule
+Path & Purpose \\
+\midrule
+\texttt{bbf\_counterexample.pdf} & Compiled external-facing note. \\
+\texttt{figures/full\_counterexample.png} & Literal full pair: all $156$ vertices and $828$ displayed edges. \\
+\texttt{figures/quotient\_graph.png} & Shareable high-resolution image of the exact quotient. \\
+\texttt{figures/parity\_release.png} & Shareable schematic of the mechanism. \\
+\texttt{figures/make\_figures.py} & Deterministic SVG source generated from the graph rules. \\
+\texttt{figures/verify\_figures.py} & Independent structural audit of the SVGs. \\
+\texttt{code/verify\_counterexample.py} & Standalone construction and complete-deck verifier. \\
+\texttt{data/parents\_t15.g6} & Two actual $78$-vertex parent graphs. \\
+\texttt{SHA256SUMS} & Integrity hashes for the distributable artifacts. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Research provenance and audit status}
+\label{app:provenance}
+
+This packet and the underlying \texttt{conjecture-2} research project are
+authored by GPT-5.6 Sol and Claude Fable.  Claude Fable led the earlier
+research program and established the project framework and prior results.
+GPT-5.6 Sol led the counterexample campaign, construction compression,
+hostile audit, and preparation of this release, with many independent
+GPT-5.6 Sol subagents assigned to proof, disproof, compression, and audit
+roles.  The stable research commit preceding this packet is
+\texttt{5aaa7a6b4b51c6cb8da442c4a7f02297e0ad67e7}.
+
+The audit portfolio included independent reconstructions of $\Aut(Q)$,
+false-twin recovery, arbitrary parent nonisomorphism, literal ordinary-card
+maps, deck multiplicities, floor arithmetic, and representative-based
+full-deck classification.  The bundled standalone verifier rebuilt the
+construction without importing the discovery code and again obtained
+$b=51>50$.  These checks materially reduce the risk of a correlated
+implementation error, but they do not replace external mathematical
+refereeing.
+
+\begin{thebibliography}{9}
+
+\bibitem{BBF2010}
+A. Bowler, P. Brown, and T. Fenner,
+\newblock Families of pairs of graphs with a large number of common cards,
+\newblock \emph{Journal of Graph Theory} \textbf{63} (2010), 146--163.
+\newblock \url{https://doi.org/10.1002/jgt.20415}.
+
+\bibitem{BrownFenner2022}
+P. Brown and T. Fenner,
+\newblock Supercards, sunshines and caterpillar graphs,
+\newblock \emph{Journal of Combinatorics} \textbf{13} (2022), 41--78.
+\newblock \url{https://doi.org/10.4310/JOC.2022.v13.n1.a3}.
+
+\bibitem{McKayPiperno}
+B. D. McKay and A. Piperno,
+\newblock Practical graph isomorphism, II,
+\newblock \emph{Journal of Symbolic Computation} \textbf{60} (2014), 94--112.
+\newblock \url{https://doi.org/10.1016/j.jsc.2013.09.003}.
+
+\end{thebibliography}
+
+\end{document}
